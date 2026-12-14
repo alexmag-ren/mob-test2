@@ -397,9 +397,13 @@ section.detail-hero .detail-classifications-wide .badge{display:block!important;
  .m-backdrop.on{display:block;position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.55)}
  /* barre d'onglets en bas */
  .m-tabs{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:85;height:calc(62px + env(safe-area-inset-bottom,0px));padding:5px 6px env(safe-area-inset-bottom,0px);background:#090a0d;border-top:1px solid #23262c}
- .m-tab{border:0;background:transparent;color:#8e949d;border-radius:8px;display:grid;place-items:center;align-content:center;gap:3px;font-size:10px;font-weight:600;padding:0}
- .m-tab .ico{font-size:19px;line-height:1}
- .m-tab.active{color:#d7ff4f;background:#1a1d16}
+ .m-tab{border:0;background:transparent;color:#8a909a;display:grid;place-items:center;align-content:center;gap:4px;font-size:10.5px;font-weight:600;letter-spacing:.01em;padding:0;-webkit-tap-highlight-color:transparent}
+ .m-tab .ico{display:grid;place-items:center;width:54px;height:30px;border-radius:15px;transition:background .18s,color .18s}
+ .m-tab .m-svg{display:block}
+ .m-tab.active{color:#d7ff4f}
+ .m-tab.active .ico{background:rgba(215,255,79,.14)}
+ .m-tab.active .m-svg{stroke-width:2.2}
+ .m-tab:active .ico{background:rgba(255,255,255,.08)}
  .toast{bottom:calc(76px + env(safe-area-inset-bottom,0px))!important;right:10px!important;left:10px!important}
  /* filtres */
  .global-filters{padding:7px!important;margin:0 -10px 10px!important;border-left:0!important;border-right:0!important;box-shadow:0 -40px 0 10px #090a0d,0 10px 20px rgba(0,0,0,.35)!important}
@@ -450,9 +454,17 @@ section.detail-hero .detail-classifications-wide .badge{display:block!important;
  .m-sum{color:#b7bcc4;font-size:12px;line-height:1.4;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
  .m-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
  .m-tags .badge{font-size:10px;padding:3px 6px}
- .m-loc{margin-top:8px;font-size:11.5px;color:#9298a3}
- .m-links{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
- .m-links a{flex:1;text-align:center;padding:7px 4px!important}
+ .m-loc{margin-top:8px;font-size:11.5px;color:#9298a3;display:flex;align-items:center;gap:5px}
+ .m-loc .m-svg{flex:0 0 auto;color:#6f7580}
+ .m-links{display:flex;margin-top:10px;border:1px solid #2b2f37;border-radius:9px;overflow:hidden;background:#0f1115}
+ .m-link{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:0 6px;color:#d3d7de!important;font-size:12px;font-weight:600;text-decoration:none!important;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+ .m-link+.m-link{border-left:1px solid #2b2f37}
+ .m-link:active{background:#1b1e24}
+ .m-link-web .m-svg{color:#8ab4ff}
+ .m-link-ces .m-svg{color:#d7ff4f}
+ .m-link-plan .m-svg{color:#5fe0c0}
+ /* pas de nom de fichier ni d'import CSV sur mobile (données intégrées) */
+ #loadBtn,#datasetName{display:none!important}
  .pagination{flex-wrap:wrap}
  /* fiche start-up */
  section.detail-hero{padding:12px!important;top:calc(var(--stick-top,120px) + 4px)!important}
@@ -1099,21 +1111,31 @@ function mIs(){return !!M_MQ.matches}
  const nav=document.createElement('nav');nav.className='m-tabs';nav.id='mTabs';document.body.appendChild(nav);
  const bd=document.createElement('div');bd.className='m-backdrop';bd.id='mBackdrop';document.body.appendChild(bd);
 })();
-function mRenderTabs(){const t=document.getElementById('mTabs');if(!t)return;const F=state.lang==='fr';const main=[['overview','◫',F?'Accueil':'Home'],['explorer','⌕','Explorer'],['needs','◇',F?'Besoins':'Needs'],['locations','⌖',F?'Lieux':'Venues']];const more=!['overview','explorer','needs','locations','detail'].includes(state.page);t.innerHTML=main.map(([p,i,l])=>`<button class="m-tab ${state.page===p||(p==='explorer'&&state.page==='detail')?'active':''}" data-page="${p}"><span class="ico">${i}</span><span>${l}</span></button>`).join('')+`<button class="m-tab ${more?'active':''}" data-m-more><span class="ico">☰</span><span>${F?'Plus':'More'}</span></button>`}
+const M_ICO={
+ home:'<path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9v11h4.5v-6h4v6h4.5V9"/>',
+ search:'<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
+ target:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/>',
+ pin:'<path d="M12 21s-6.5-5.8-6.5-11a6.5 6.5 0 0 1 13 0c0 5.2-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',
+ more:'<circle cx="5.5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="18.5" cy="12" r="1.6" fill="currentColor" stroke="none"/>',
+ globe:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.4 2.4 3.6 5.2 3.6 8.5s-1.2 6.1-3.6 8.5c-2.4-2.4-3.6-5.2-3.6-8.5s1.2-6.1 3.6-8.5z"/>',
+ card:'<rect x="3.5" y="5" width="17" height="14" rx="2.2"/><path d="M7.5 10h5M7.5 14h9"/>',
+ map:'<path d="M9 4.5 3.5 6.5v13L9 17.5l6 2 5.5-2v-13l-5.5 2-6-2z"/><path d="M9 4.5v13M15 6.5v13"/>'};
+function mSvg(k,s){return `<svg class="m-svg" viewBox="0 0 24 24" width="${s||22}" height="${s||22}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${M_ICO[k]}</svg>`}
+function mRenderTabs(){const t=document.getElementById('mTabs');if(!t)return;const F=state.lang==='fr';const main=[['overview','home',F?'Accueil':'Home'],['explorer','search','Explorer'],['needs','target',F?'Besoins':'Needs'],['locations','pin',F?'Lieux':'Venues']];const more=!['overview','explorer','needs','locations','detail'].includes(state.page);t.innerHTML=main.map(([p,i,l])=>`<button class="m-tab ${state.page===p||(p==='explorer'&&state.page==='detail')?'active':''}" data-page="${p}"><span class="ico">${mSvg(i)}</span><span class="lbl">${l}</span></button>`).join('')+`<button class="m-tab ${more?'active':''}" data-m-more><span class="ico">${mSvg('more')}</span><span class="lbl">${F?'Plus':'More'}</span></button>`}
 function mSidebar(open){const s=document.getElementById('sidebar'),b=document.getElementById('mBackdrop');if(s)s.classList[open?'add':'remove']('open');if(b)b.classList[open?'add':'remove']('on')}
 document.addEventListener('click',e=>{if(!e.target.closest)return;if(e.target.closest('[data-m-more]')||e.target.closest('#mobileMenu')){e.preventDefault();e.stopPropagation();const s=document.getElementById('sidebar');mSidebar(!(s&&s.classList.contains('open')));return}if(e.target.closest('#mBackdrop')){mSidebar(false);return}if(e.target.closest('[data-page]')){mSidebar(false);if(mIs())setTimeout(()=>{try{window.scrollTo(0,0)}catch{}},0)}},true);
 /* Explorer : cartes sur mobile */
 const M_SORTS=[['Scouting_Rank|asc','Rang','Rank'],['Scouting_Score_100|desc','Score ↓','Score ↓'],['name|asc','Nom A→Z','Name A→Z'],['Scouting_Confidence|asc','Confiance','Confidence'],['venue|asc','Lieu','Venue'],['pays_normalise|asc','Pays','Country']];
 function mCard(r){const F=state.lang==='fr',d=decision(r.exhid_l),sc=n(r.Scouting_Score_100),p=v7PlanUrl(r);const dom=split(r.domaines_renault_normalises).slice(0,3),sf=split(r.Strategic_Focus_IDs),ce=split(r.Renault_Field_IDs_Matched);
- const links=[[safeUrl(r.website),'Web'],[safeUrl(r.ces_url),'CES'],[p?safeUrl(p):'#',F?'Plan':'Map']].filter(x=>x[0]!=='#');
- return `<article class="m-card"><div class="m-card-top"><span class="m-rank">#${esc(r.Scouting_Rank||'—')}</span>${sc===null?'':`<span class="score-pill">${fmt(sc,1)}</span>`}${r.Scouting_Confidence?badge(r.Scouting_Confidence):''}<button class="star-btn ${d.favorite?'on':''}" data-favorite="${esc(r.exhid_l)}">${d.favorite?'★':'☆'}</button></div><div class="m-main" data-open="${esc(r.exhid_l)}"><div class="m-name">${flagImg(r.pays_normalise)}${esc(r.name)}</div><div class="m-sum">${esc(summaryFor(r))}</div></div>${dom.length||sf.length||ce.length?`<div class="m-tags">${dom.map(x=>`<span class="badge">${esc(x)}</span>`).join('')}${sf.map(x=>`<span class="badge cyan">${esc(v7SfLabel(x))}</span>`).join('')}${ce.map(x=>`<span class="badge green">${esc(x)}</span>`).join('')}</div>`:''}<div class="m-loc">⌖ ${esc([r.venue,r.hall,r.stand_principal?(F?'stand ':'booth ')+r.stand_principal:''].filter(Boolean).join(' · ')||'—')}</div>${links.length?`<div class="m-links">${links.map(([u,l])=>`<a class="btn small" href="${esc(u)}" target="_blank" rel="noopener">${l} ↗</a>`).join('')}</div>`:''}</article>`}
+ const links=[[safeUrl(r.website),F?'Site web':'Website','globe','web'],[safeUrl(r.ces_url),F?'Fiche CES':'CES page','card','ces'],[p?safeUrl(p):'#',F?'Plan CES':'Floor plan','map','plan']].filter(x=>x[0]!=='#');
+ return `<article class="m-card"><div class="m-card-top"><span class="m-rank">#${esc(r.Scouting_Rank||'—')}</span>${sc===null?'':`<span class="score-pill">${fmt(sc,1)}</span>`}${r.Scouting_Confidence?badge(r.Scouting_Confidence):''}<button class="star-btn ${d.favorite?'on':''}" data-favorite="${esc(r.exhid_l)}">${d.favorite?'★':'☆'}</button></div><div class="m-main" data-open="${esc(r.exhid_l)}"><div class="m-name">${flagImg(r.pays_normalise)}${esc(r.name)}</div><div class="m-sum">${esc(summaryFor(r))}</div></div>${dom.length||sf.length||ce.length?`<div class="m-tags">${dom.map(x=>`<span class="badge">${esc(x)}</span>`).join('')}${sf.map(x=>`<span class="badge cyan">${esc(v7SfLabel(x))}</span>`).join('')}${ce.map(x=>`<span class="badge green">${esc(x)}</span>`).join('')}</div>`:''}<div class="m-loc">${mSvg('pin',14)}<span>${esc([r.venue,r.hall,r.stand_principal?(F?'stand ':'booth ')+r.stand_principal:''].filter(Boolean).join(' · ')||'—')}</span></div>${links.length?`<div class="m-links">${links.map(([u,l,ic,c])=>`<a class="m-link m-link-${c}" href="${esc(u)}" target="_blank" rel="noopener">${mSvg(ic,17)}<span>${l}</span></a>`).join('')}</div>`:''}</article>`}
 const M_renderExplorer=renderExplorer;
 renderExplorer=function(){if(!mIs())return M_renderExplorer.apply(this,arguments);ensureV2State();const F=state.lang==='fr',rows=sortedRows(),pages=Math.max(1,Math.ceil(rows.length/state.pageSize));state.tablePage=Math.min(state.tablePage,pages);const start=(state.tablePage-1)*state.pageSize,view=rows.slice(start,start+state.pageSize);const cur=state.sortKey+'|'+state.sortDir;
  const opts=M_SORTS.map(([v,fr,en])=>`<option value="${v}" ${v===cur?'selected':''}>${esc(F?fr:en)}</option>`).join('')+(M_SORTS.some(x=>x[0]===cur)?'':`<option value="${esc(cur)}" selected>${esc(columnLabel(state.sortKey))} ${state.sortDir==='asc'?'↑':'↓'}</option>`);
  return pageTitle(tr('explorer'),`${fmt(rows.length)} ${tr('filtered')}`,`<div class="explorer-toolbar"><button class="btn" data-filter-group="views">▣ ${tr('savedViews')}</button><button class="btn" data-export="filtered">↧ ${tr('exportFiltered')}</button></div>`)+`<label class="m-sort">${F?'Trier par':'Sort by'}<select class="table-input" id="mSort">${opts}</select></label><div class="m-list">${view.map(mCard).join('')||`<div class="panel">${tr('noResults')}</div>`}</div><div class="pagination"><div>${rows.length?`${fmt(start+1)}–${fmt(Math.min(rows.length,start+state.pageSize))} ${tr('of')} ${fmt(rows.length)}`:tr('noResults')}</div><div class="pager"><button class="btn small" data-pager="prev" ${state.tablePage<=1?'disabled':''}>←</button><span class="btn small">${state.tablePage} / ${pages}</span><button class="btn small" data-pager="next" ${state.tablePage>=pages?'disabled':''}>→</button></div></div>`};
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='mSort'){const [k,d]=String(e.target.value).split('|');state.sortKey=k;state.sortDir=d||'asc';state.sortStep=0;state.sortPrev=null;state.tablePage=1;renderPage()}});
 document.addEventListener('click',e=>{if(mIs()&&e.target.closest&&e.target.closest('[data-pager]'))setTimeout(()=>{try{window.scrollTo(0,0)}catch{}},0)});
-const M_renderPage=renderPage;renderPage=function(){const out=M_renderPage.apply(this,arguments);try{mRenderTabs()}catch{}return out};
+const M_renderPage=renderPage;renderPage=function(){const out=M_renderPage.apply(this,arguments);try{mRenderTabs()}catch{}try{if(mIs()&&state.rows.length){const ss=document.getElementById('sideStatus');if(ss)ss.innerHTML=`<b>${fmt(state.rows.length)} ${tr('loaded')}</b><span>${fmt(state.filtered.length)} ${tr('filtered')}</span>`}}catch{}return out};
 M_MQ.addEventListener&&M_MQ.addEventListener('change',()=>{try{renderPage()}catch{}});
 document.title='CES 2027 · Futurama Mobile';
 renderPage();
