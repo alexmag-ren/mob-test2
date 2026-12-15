@@ -611,6 +611,13 @@ td.v9-pcell{white-space:nowrap;text-align:center}
  .m-note .v15-note{margin:1px 0 0}
  .m-note span{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:#9aa3ad;margin-bottom:2px}
 }
+@media (max-width:900px){
+ .m-band{font-size:10.5px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:#aeb6c0;padding:6px 4px 2px}
+ .m-band i{font-style:normal;color:#6f7782}
+ .m-band-sep{margin-top:8px;padding-top:10px;border-top:2px solid #2b2f36}
+ .m-row.m-pin{box-shadow:inset 3px 0 0 #ffc857}
+ .m-row.m-pin.m-pin-ultra{box-shadow:inset 3px 0 0 #4fb3ff}
+}
 
 /* ===== V10 : filtres côte à côte, pastilles dans le filtre Partenaires ===== */
 .v10-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px;border-top:1px solid #25282d}
@@ -671,6 +678,17 @@ td.v9-pcell{white-space:nowrap;text-align:center}
 .v15-note-click{cursor:pointer;margin-left:4px}
 .v15-note-click svg{width:22px;height:22px}
 #detailComment.v15-flash{outline:2px solid #e6edf5;outline-offset:2px;transition:outline-color .3s}
+
+
+/* V16 : favoris épinglés en tête de l'Explorer */
+.data-table tbody tr.v16-band td{background:#0d0f13!important;color:#aeb6c0;font-size:11px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;padding:7px 12px!important;border-bottom:1px solid #2b2f36}
+.data-table tbody tr.v16-band i{font-style:normal;color:#6f7782;margin-left:6px}
+.data-table tbody tr.v16-sep td{border-top:2px solid #2b2f36}
+.v16-s{color:#ffc857}.v16-s.ultra{color:#4fb3ff}
+.data-table tbody tr.v16-pin{background:#17170f!important}
+.data-table tbody tr.v16-pin.v16-ultra{background:#0f1726!important}
+.data-table tbody tr.v16-pin td:first-child{box-shadow:inset 3px 0 0 #ffc857}
+.data-table tbody tr.v16-pin.v16-ultra td:first-child{box-shadow:inset 3px 0 0 #4fb3ff}
 
 </style>
 </head>
@@ -1439,6 +1457,18 @@ window.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target
 
 </script>
 <script>
+/* --- V16 : Explorer, tri par défaut = ultra favoris puis favoris épinglés en tête, puis le classement complet --- */
+function v16Default(){return state.sortKey==='Scouting_Rank'&&state.sortDir==='asc'&&!state.sortStep}
+function v16Pinned(){const rk=r=>n(r.Scouting_Rank)??1e9;return state.filtered.filter(r=>v15Level(r.exhid_l)>0).sort((a,b)=>(v15Level(b.exhid_l)-v15Level(a.exhid_l))||(rk(a)-rk(b)))}
+function v16Labels(p){const F=state.lang==='fr',u=p.filter(r=>v15Level(r.exhid_l)===2).length,f=p.length-u;return {head:`<span class="v16-s ultra">★</span> ${u} ${F?(u>1?'ultra favoris':'ultra favori'):'top favourites'} · <span class="v16-s">★</span> ${f} ${F?(f>1?'favoris':'favori'):'favourites'} <i>${F?'épinglés en tête':'pinned on top'}</i>`,sep:F?'Classement complet':'Full ranking'}}
+/* clic sur « Rang » depuis la vue par défaut : Rang ↑ sans épinglage, puis ↓, puis retour à la vue par défaut */
+window.addEventListener('click',e=>{const sh=e.target&&e.target.closest&&e.target.closest('[data-sort]');if(!sh)return;if(sh.dataset.sort==='Scouting_Rank'&&state.sortKey==='Scouting_Rank'&&state.sortDir==='desc'&&state.sortStep===2&&!(state.sortPrev&&state.sortPrev.v16)){state.sortDir='asc';state.sortStep=1;state.sortPrev={key:'Scouting_Rank',dir:'asc',v16:true};state.tablePage=1;renderPage()}},true);
+const V16_renderExplorer=renderExplorer;renderExplorer=function(){let h=V16_renderExplorer.apply(this,arguments);state.v16WasDefault=v16Default();try{if(!state.v16WasDefault||state.tablePage!==1)return h;const p=v16Pinned();if(!p.length)return h;const cols=state.visibleColumns.filter(c=>allColumns().includes(c)),L=v16Labels(p),cs=Math.max(1,cols.length);
+ const block=`<tr class="v16-band"><td colspan="${cs}">${L.head}</td></tr>`+p.map(r=>`<tr class="v16-pin ${v15Level(r.exhid_l)===2?'v16-ultra':''}">${cols.map(c=>renderExplorerCell(r,c)).join('')}</tr>`).join('')+`<tr class="v16-band v16-sep"><td colspan="${cs}">${L.sep}</td></tr>`;
+ const i=h.indexOf('<tbody>');if(i<0)return h;return h.slice(0,i+7)+block+h.slice(i+7)}catch{return h}};
+
+</script>
+<script>
 /* ===== Version mobile ===== */
 const M_MQ=window.matchMedia?window.matchMedia('(max-width:900px)'):{matches:false,addEventListener(){}};
 function mIs(){return !!M_MQ.matches}
@@ -1493,6 +1523,8 @@ const M15_v7Compact=v7Compact;v7Compact=function(){const s=mIs()&&document.query
 const M15_renderPage=renderPage;renderPage=function(){let open=[];try{open=[...document.querySelectorAll('.m-row.open')].map(a=>a.dataset.mRow)}catch{}const out=M15_renderPage.apply(this,arguments);try{mDetailSplit()}catch{}try{open.forEach(id=>{const a=[...document.querySelectorAll('.m-row')].find(x=>x.dataset.mRow===id);if(a){a.classList.add('open');const t=a.querySelector('[data-m-toggle]');if(t)t.setAttribute('aria-expanded','true')}})}catch{}return out};
 /* V15 mobile : le commentaire apparaît en tête de la ligne dépliée */
 const M15_mRow=mRow;mRow=function(r){const h=M15_mRow(r),c=typeof v15Comment==='function'?v15Comment(r):'';if(!c)return h;const F=state.lang==='fr';return h.replace('<div class="m-row-more">',`<div class="m-row-more"><div class="m-note">${typeof v15CommentIcon==='function'?v15CommentIcon(r):''}<div><span>${F?'Commentaire':'Comment'}</span>${esc(c)}</div></div>`)};
+/* V16 mobile : favoris épinglés en tête de la liste (vue par défaut) */
+const M16_renderExplorer=renderExplorer;renderExplorer=function(){let h=M16_renderExplorer.apply(this,arguments);if(!mIs())return h;state.v16WasDefault=typeof v16Default==='function'&&v16Default();try{if(!state.v16WasDefault||state.tablePage!==1)return h;const p=v16Pinned();if(!p.length)return h;const L=v16Labels(p),k='<div class="m-list m-rows">',i=h.indexOf(k);if(i<0)return h;return h.slice(0,i+k.length)+`<div class="m-band">${L.head}</div>`+p.map(r=>mRow(r).replace('class="m-row"',`class="m-row m-pin ${v15Level(r.exhid_l)===2?'m-pin-ultra':''}"`)).join('')+`<div class="m-band m-band-sep">${L.sep}</div>`+h.slice(i+k.length)}catch{return h}};
 document.title='CES 2027 · Futurama Mobile';
 renderPage();
 
