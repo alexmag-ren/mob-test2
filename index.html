@@ -542,6 +542,21 @@ td.v9-pcell{white-space:nowrap;text-align:center}
 }
 @media (max-width:420px){.kpi .label{font-size:9px!important}.pie-big .pie-svg{width:190px!important;height:190px!important;flex-basis:190px!important}}
 @media (max-width:900px){.m-card-top .v9-partners{margin-left:2px}.m-card-top .v9-pb{width:19px;height:19px;font-size:11px}}
+/* Explorer mobile : vue Tableau (comme sur PC) ou Cartes */
+.m-viewtog{display:none}
+@media (max-width:900px){
+ .m-viewtog{display:flex;width:max-content;margin:8px 0 10px;border:1px solid #2b2f37;border-radius:8px;overflow:hidden}
+ .m-viewtog button{border:0;background:transparent;color:#9298a3;padding:7px 16px;font-size:12px;font-weight:600}
+ .m-viewtog button.on{background:#1f2418;color:#d7ff4f}
+ .m-exp-table .explorer-toolbar [data-toggle-columns]{display:inline-flex!important}
+ .m-exp-table .explorer-scroll{height:calc(100svh - 250px)!important;min-height:300px!important;scrollbar-gutter:auto!important}
+ .m-exp-table .data-table{font-size:11.5px}
+ .m-exp-table .data-table th,.m-exp-table .data-table td{padding:6px 7px!important;white-space:nowrap}
+ .m-exp-table td[data-open]{position:sticky;left:0;z-index:5;background:#111317!important;box-shadow:1px 0 0 #2b2f37}
+ .m-exp-table th[data-sort="name"]{left:0;z-index:23!important}
+ .m-exp-table td[data-open] .muted{display:none}
+ .m-exp-table .startup-name{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
 
 /* ===== V10 : filtres côte à côte, pastilles dans le filtre Partenaires ===== */
 .v10-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px;border-top:1px solid #25282d}
@@ -574,6 +589,18 @@ td.v9-pcell{white-space:nowrap;text-align:center}
 .group-panel.v12-grid .compact-section-head>div:first-child{min-width:0!important}
 @media (max-width:900px){.group-panel.v12-grid .filter-sections{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}}
 @media (max-width:380px){.group-panel.v12-grid .filter-sections{grid-template-columns:1fr}}
+
+/* ===== V13 : couleurs SF / EXP / FOC dans Besoins Renault ===== */
+.needs-row.nr-sf{box-shadow:inset 3px 0 0 #6cb8ff}.needs-row.nr-sf .nid{color:#6cb8ff}
+.needs-row.nr-exp{box-shadow:inset 3px 0 0 var(--cyan)}.needs-row.nr-exp .nid{color:var(--cyan)}
+.needs-row.nr-foc{box-shadow:inset 3px 0 0 #ffc857}.needs-row.nr-foc .nid{color:#ffc857}
+.needs-sec{margin:18px 0 8px;font-size:13px;font-weight:700;color:#c9cdd4;letter-spacing:.02em}
+.needs-legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0 0 4px;color:#9298a3;font-size:11.5px}
+.needs-legend .nl{display:inline-block;padding:2px 6px;border-radius:4px;font-size:10px;font-weight:800;border:1px solid;margin-left:8px}
+.needs-legend .nl:first-child{margin-left:0}
+.nl-sf{color:#6cb8ff;background:rgba(108,184,255,.12);border-color:rgba(108,184,255,.45)}
+.nl-exp{color:var(--cyan);background:rgba(215,255,79,.10);border-color:rgba(215,255,79,.4)}
+.nl-foc{color:#ffc857;background:rgba(255,200,87,.12);border-color:rgba(255,200,87,.45)}
 
 </style>
 </head>
@@ -1303,6 +1330,21 @@ renderFilters();
 
 </script>
 <script>
+/* ===== V13 — Besoins Renault : Strategic Focus ajoutés, couleurs SF / EXP / FOC ===== */
+const V13_renderNeeds=renderNeeds;
+renderNeeds=function(){let h=V13_renderNeeds.apply(this,arguments);const F=v7Fr();
+ h=h.replace(/<div class="needs-row"><div class="nid">(EXP|FOC)-/g,(m,t)=>`<div class="needs-row nr-${t.toLowerCase()}"><div class="nid">${t}-`);
+ h=h.replace('Champs d’exploration Renault (référentiel','Strategic Focus et champs d’exploration Renault (référentiel').replace('Renault exploration fields, numbered','Strategic Focus and Renault exploration fields, numbered');
+ const ids=Object.keys(SF_LABELS).sort();
+ const sf=ids.map(id=>{const has=r=>split(r.Strategic_Focus_IDs).includes(id);const total=state.rows.filter(has).length,cur=state.filtered.filter(has).length,high=state.filtered.filter(r=>has(r)&&/élevée|high/i.test(r.Strategic_Focus_Confidence||'')).length;const title=String(SF_LABELS[id]).replace(/^SF-\d+\s*·\s*/,'');
+  return `<div class="needs-row nr-sf"><div class="nid">${esc(id)}</div><div><h3>${esc(title)}</h3><div class="nmeta">${esc([`${fmt(total)} ${F?'entreprises rattachées au total':'linked companies in total'}`,high?`${fmt(high)} ${F?'avec une confiance élevée':'with high confidence'}`:''].filter(Boolean).join(' · '))}</div></div><div class="ncount">${fmt(cur)}<small>${F?'dans la sélection':'in selection'}</small></div><div><button class="btn small" data-v13-sf="${esc(id)}" ${cur?'':'disabled'}>${tr('seeCandidates')} →</button></div></div>`}).join('');
+ const legend=`<div class="needs-legend"><span class="nl nl-sf">SF</span>${F?'Strategic Focus':'Strategic Focus'}<span class="nl nl-exp">EXP</span>${F?'Champ d’exploration':'Exploration field'}<span class="nl nl-foc">FOC</span>${F?'Focus':'Focus'}</div>`;
+ const block=`${legend}<h2 class="needs-sec">Strategic Focus</h2><div class="needs-list">${sf}</div><h2 class="needs-sec">${F?'Champs d’exploration (EXP) et focus (FOC)':'Exploration fields (EXP) and focus (FOC)'}</h2>`;
+ const i=h.indexOf('<div class="needs-head">');return i<0?h+block:h.slice(0,i)+block+h.slice(i)};
+document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-v13-sf]');if(b){e.preventDefault();state.page='explorer';setFacet('Strategic_Focus_IDs',b.dataset.v13Sf,'only')}});
+
+</script>
+<script>
 /* ===== Version mobile ===== */
 const M_MQ=window.matchMedia?window.matchMedia('(max-width:900px)'):{matches:false,addEventListener(){}};
 function mIs(){return !!M_MQ.matches}
@@ -1329,9 +1371,13 @@ function mCard(r){const F=state.lang==='fr',d=decision(r.exhid_l),sc=n(r.Scoutin
  const links=[[safeUrl(r.website),F?'Site web':'Website','globe','web'],[safeUrl(r.ces_url),F?'Fiche CES':'CES page','card','ces'],[p?safeUrl(p):'#',F?'Plan CES':'Floor plan','map','plan']].filter(x=>x[0]!=='#');
  return `<article class="m-card"><div class="m-card-top"><span class="m-rank">#${esc(r.Scouting_Rank||'—')}</span>${sc===null?'':`<span class="score-pill">${fmt(sc,1)}</span>`}${r.Scouting_Confidence?badge(r.Scouting_Confidence):''}${typeof v9PartnerBadges==='function'?v9PartnerBadges(r):''}<button class="star-btn ${d.favorite?'on':''}" data-favorite="${esc(r.exhid_l)}">${d.favorite?'★':'☆'}</button></div><div class="m-main" data-open="${esc(r.exhid_l)}"><div class="m-name">${flagImg(r.pays_normalise)}${esc(r.name)}</div><div class="m-sum">${esc(summaryFor(r))}</div></div>${dom.length||sf.length||ce.length?`<div class="m-tags">${dom.map(x=>`<span class="badge">${esc(x)}</span>`).join('')}${sf.map(x=>`<span class="badge cyan">${esc(v7SfLabel(x))}</span>`).join('')}${ce.map(x=>`<span class="badge green">${esc(x)}</span>`).join('')}</div>`:''}<div class="m-loc">${mSvg('pin',14)}<span>${esc([r.venue,r.hall,r.stand_principal?(F?'stand ':'booth ')+r.stand_principal:''].filter(Boolean).join(' · ')||'—')}</span></div>${links.length?`<div class="m-links">${links.map(([u,l,ic,c])=>`<a class="m-link m-link-${c}" href="${esc(u)}" target="_blank" rel="noopener">${mSvg(ic,17)}<span>${l}</span></a>`).join('')}</div>`:''}</article>`}
 const M_renderExplorer=renderExplorer;
-renderExplorer=function(){if(!mIs())return M_renderExplorer.apply(this,arguments);ensureV2State();const F=state.lang==='fr',rows=sortedRows(),pages=Math.max(1,Math.ceil(rows.length/state.pageSize));state.tablePage=Math.min(state.tablePage,pages);const start=(state.tablePage-1)*state.pageSize,view=rows.slice(start,start+state.pageSize);const cur=state.sortKey+'|'+state.sortDir;
+function mExpView(){return localStorage.getItem('ces27_m_explorer_view')||'table'}
+function mViewTog(){const F=state.lang==='fr',v=mExpView();return `<div class="m-viewtog"><button class="${v==='table'?'on':''}" data-m-view="table">${F?'Tableau':'Table'}</button><button class="${v==='cards'?'on':''}" data-m-view="cards">${F?'Cartes':'Cards'}</button></div>`}
+document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-m-view]');if(b){e.preventDefault();localStorage.setItem('ces27_m_explorer_view',b.dataset.mView);renderPage()}});
+renderExplorer=function(){if(!mIs())return M_renderExplorer.apply(this,arguments);
+ if(mExpView()==='table'){const h=M_renderExplorer.apply(this,arguments);const i=h.indexOf('<div class="table-wrap');return '<div class="m-exp-table">'+(i<0?mViewTog()+h:h.slice(0,i)+mViewTog()+h.slice(i))+'</div>'}ensureV2State();const F=state.lang==='fr',rows=sortedRows(),pages=Math.max(1,Math.ceil(rows.length/state.pageSize));state.tablePage=Math.min(state.tablePage,pages);const start=(state.tablePage-1)*state.pageSize,view=rows.slice(start,start+state.pageSize);const cur=state.sortKey+'|'+state.sortDir;
  const opts=M_SORTS.map(([v,fr,en])=>`<option value="${v}" ${v===cur?'selected':''}>${esc(F?fr:en)}</option>`).join('')+(M_SORTS.some(x=>x[0]===cur)?'':`<option value="${esc(cur)}" selected>${esc(columnLabel(state.sortKey))} ${state.sortDir==='asc'?'↑':'↓'}</option>`);
- return pageTitle(tr('explorer'),`${fmt(rows.length)} ${tr('filtered')}`,`<div class="explorer-toolbar"><button class="btn" data-filter-group="views">▣ ${tr('savedViews')}</button><button class="btn" data-export="filtered">↧ ${tr('exportFiltered')}</button></div>`)+`<label class="m-sort">${F?'Trier par':'Sort by'}<select class="table-input" id="mSort">${opts}</select></label><div class="m-list">${view.map(mCard).join('')||`<div class="panel">${tr('noResults')}</div>`}</div><div class="pagination"><div>${rows.length?`${fmt(start+1)}–${fmt(Math.min(rows.length,start+state.pageSize))} ${tr('of')} ${fmt(rows.length)}`:tr('noResults')}</div><div class="pager"><button class="btn small" data-pager="prev" ${state.tablePage<=1?'disabled':''}>←</button><span class="btn small">${state.tablePage} / ${pages}</span><button class="btn small" data-pager="next" ${state.tablePage>=pages?'disabled':''}>→</button></div></div>`};
+ return pageTitle(tr('explorer'),`${fmt(rows.length)} ${tr('filtered')}`,`<div class="explorer-toolbar"><button class="btn" data-filter-group="views">▣ ${tr('savedViews')}</button><button class="btn" data-export="filtered">↧ ${tr('exportFiltered')}</button></div>`)+mViewTog()+`<label class="m-sort">${F?'Trier par':'Sort by'}<select class="table-input" id="mSort">${opts}</select></label><div class="m-list">${view.map(mCard).join('')||`<div class="panel">${tr('noResults')}</div>`}</div><div class="pagination"><div>${rows.length?`${fmt(start+1)}–${fmt(Math.min(rows.length,start+state.pageSize))} ${tr('of')} ${fmt(rows.length)}`:tr('noResults')}</div><div class="pager"><button class="btn small" data-pager="prev" ${state.tablePage<=1?'disabled':''}>←</button><span class="btn small">${state.tablePage} / ${pages}</span><button class="btn small" data-pager="next" ${state.tablePage>=pages?'disabled':''}>→</button></div></div>`};
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='mSort'){const [k,d]=String(e.target.value).split('|');state.sortKey=k;state.sortDir=d||'asc';state.sortStep=0;state.sortPrev=null;state.tablePage=1;renderPage()}});
 document.addEventListener('click',e=>{if(mIs()&&e.target.closest&&e.target.closest('[data-pager]'))setTimeout(()=>{try{window.scrollTo(0,0)}catch{}},0)});
 const M_renderPage=renderPage;renderPage=function(){const out=M_renderPage.apply(this,arguments);try{mRenderTabs()}catch{}try{if(mIs()&&state.rows.length){const ss=document.getElementById('sideStatus');if(ss)ss.innerHTML=`<b>${fmt(state.rows.length)} ${tr('loaded')}</b><span>${fmt(state.filtered.length)} ${tr('filtered')}</span>`}}catch{}return out};
