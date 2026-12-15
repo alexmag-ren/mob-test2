@@ -557,6 +557,41 @@ td.v9-pcell{white-space:nowrap;text-align:center}
  .m-exp-table td[data-open] .muted{display:none}
  .m-exp-table .startup-name{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 }
+/* Explorer mobile V14 : lignes compactes dépliables */
+@media (max-width:900px){
+ .m-rows{gap:0!important;border:1px solid #292d35;border-radius:9px;overflow:hidden;background:#111317}
+ .m-row{border-bottom:1px solid #23262c}
+ .m-row:last-child{border-bottom:0}
+ .m-row-head{display:flex;align-items:center}
+ .m-row-tap{flex:1;min-width:0;display:grid;grid-template-columns:30px minmax(0,1fr) auto 18px;align-items:center;gap:8px;padding:8px 4px 8px 10px;border:0;background:transparent;color:inherit;text-align:left;font:inherit;-webkit-tap-highlight-color:transparent}
+ .m-row-tap:active{background:#171a1f}
+ .m-row .m-rank{min-width:0;font-size:12px;color:#dfff72;font-weight:800;text-align:right}
+ .m-row-mid{min-width:0;display:grid;gap:2px}
+ .m-row-name{display:flex;align-items:center;gap:5px;min-width:0;font-size:14px;line-height:1.2}
+ .m-row-name b{font-weight:700;color:#f3f4f6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+ .m-row-name .flag-img{flex:0 0 auto}
+ .m-row-name .v14-award{margin-left:0;flex:0 0 auto}
+ .m-row-name .v9-partners{flex:0 0 auto}
+ .m-row-name .v9-pb{width:16px;height:16px;font-size:9.5px}
+ .m-row-sub{font-size:11px;color:#8f959f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .m-row-sub i{font-style:normal;color:#6f7580}
+ .m-row .score-pill{min-width:32px;font-size:12px;padding:3px 5px}
+ .m-row .score-pill.m-na{opacity:.45}
+ .m-chev{color:#6f7580;display:grid;place-items:center;transition:transform .18s}
+ .m-row.open .m-chev{transform:rotate(180deg);color:#d7ff4f}
+ .m-row .star-btn{flex:0 0 auto;width:40px;height:44px;font-size:19px;margin:0!important}
+ .m-row-more{display:none;padding:2px 12px 12px 48px}
+ .m-row.open{background:#14161b}
+ .m-row.open .m-row-more{display:block}
+ .m-sum-full{color:#c3c7cf;font-size:12.5px;line-height:1.45}
+ .m-kv{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:11.5px;color:#9298a3;align-items:center}
+ .m-kv .badge{margin-left:4px}
+ .m-row-more .m-tags .m-sf{color:#6cb8ff;border-color:rgba(108,184,255,.45);background:rgba(108,184,255,.1)}
+ .m-row-more .m-tags .m-ce{color:#d7ff4f;border-color:rgba(215,255,79,.4);background:rgba(215,255,79,.08)}
+ .m-row-more .m-tags .m-ce.m-foc{color:#ffc857;border-color:rgba(255,200,87,.45);background:rgba(255,200,87,.1)}
+ .m-open-detail{display:block;width:100%;margin-top:8px;padding:9px;border:1px solid #2b2f37;border-radius:8px;background:transparent;color:#d7ff4f;font-weight:600;font-size:12.5px}
+}
+ @media (max-width:900px){.m-uc{margin-top:7px;font-size:12px;line-height:1.4;color:#b7bcc4}.m-uc span{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:#7d838d;margin-bottom:1px}}
 
 /* ===== V10 : filtres côte à côte, pastilles dans le filtre Partenaires ===== */
 .v10-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px;border-top:1px solid #25282d}
@@ -601,6 +636,11 @@ td.v9-pcell{white-space:nowrap;text-align:center}
 .nl-sf{color:#6cb8ff;background:rgba(108,184,255,.12);border-color:rgba(108,184,255,.45)}
 .nl-exp{color:var(--cyan);background:rgba(215,255,79,.10);border-color:rgba(215,255,79,.4)}
 .nl-foc{color:#ffc857;background:rgba(255,200,87,.12);border-color:rgba(255,200,87,.45)}
+
+/* ===== V14 : pictogramme Awards ===== */
+.v14-award{display:inline-grid;place-items:center;margin-left:6px;vertical-align:-3px;line-height:0;cursor:default}
+.v14-award.v14-best{color:#f5c451}
+.v14-award.v14-honoree{color:#d9b768}
 
 </style>
 </head>
@@ -1345,6 +1385,15 @@ document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.targ
 
 </script>
 <script>
+/* ===== V14 — pictogramme Awards CES (Best of Innovation / Innovation Awards Honoree) ===== */
+function v14Award(r){const b=String(r.badges_ces||'')+' '+String(r.CES_Awards||'');if(/best of innovation/i.test(b))return 'best';if(/honoree/i.test(b)||String(r.innovation_award||'').toLowerCase()==='yes')return 'honoree';return ''}
+function v14AwardIcon(r){const a=v14Award(r);if(!a)return '';const F=state.lang==='fr';const t=a==='best'?'CES Innovation Awards 2027 · Best of Innovation':(F?'CES Innovation Awards 2027 · Lauréat (Honoree)':'CES Innovation Awards 2027 · Honoree');
+ return `<span class="v14-award v14-${a}" title="${esc(t)}" aria-label="${esc(t)}"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M7 2h10l-2.2 6.2h-5.6z" fill="currentColor" opacity=".55"/><circle cx="12" cy="15" r="6.3" fill="${a==='best'?'currentColor':'none'}" stroke="currentColor" stroke-width="1.8"/><path d="m12 11.6 1.05 2.15 2.35.33-1.7 1.65.4 2.35L12 17l-2.1 1.08.4-2.35-1.7-1.65 2.35-.33z" fill="${a==='best'?'#16181d':'currentColor'}"/></svg></span>`}
+const V14_renderExplorerCell=renderExplorerCell;
+renderExplorerCell=function(r,c){const h=V14_renderExplorerCell(r,c);if(c!=='name')return h;const ic=v14AwardIcon(r);if(!ic)return h;const i=h.indexOf('class="startup-name"');if(i<0)return h;const j=h.indexOf('</div>',i);return h.slice(0,j)+ic+h.slice(j)};
+
+</script>
+<script>
 /* ===== Version mobile ===== */
 const M_MQ=window.matchMedia?window.matchMedia('(max-width:900px)'):{matches:false,addEventListener(){}};
 function mIs(){return !!M_MQ.matches}
@@ -1360,6 +1409,7 @@ const M_ICO={
  more:'<circle cx="5.5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="18.5" cy="12" r="1.6" fill="currentColor" stroke="none"/>',
  globe:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.4 2.4 3.6 5.2 3.6 8.5s-1.2 6.1-3.6 8.5c-2.4-2.4-3.6-5.2-3.6-8.5s1.2-6.1 3.6-8.5z"/>',
  card:'<rect x="3.5" y="5" width="17" height="14" rx="2.2"/><path d="M7.5 10h5M7.5 14h9"/>',
+ chev:'<path d="m6 9 6 6 6-6"/>',
  map:'<path d="M9 4.5 3.5 6.5v13L9 17.5l6 2 5.5-2v-13l-5.5 2-6-2z"/><path d="M9 4.5v13M15 6.5v13"/>'};
 function mSvg(k,s){return `<svg class="m-svg" viewBox="0 0 24 24" width="${s||22}" height="${s||22}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${M_ICO[k]}</svg>`}
 function mRenderTabs(){const t=document.getElementById('mTabs');if(!t)return;const F=state.lang==='fr';const main=[['overview','home',F?'Accueil':'Home'],['explorer','search','Explorer'],['needs','target',F?'Besoins':'Needs'],['locations','pin',F?'Lieux':'Venues']];const more=!['overview','explorer','needs','locations','detail'].includes(state.page);t.innerHTML=main.map(([p,i,l])=>`<button class="m-tab ${state.page===p||(p==='explorer'&&state.page==='detail')?'active':''}" data-page="${p}"><span class="ico">${mSvg(i)}</span><span class="lbl">${l}</span></button>`).join('')+`<button class="m-tab ${more?'active':''}" data-m-more><span class="ico">${mSvg('more')}</span><span class="lbl">${F?'Plus':'More'}</span></button>`}
@@ -1370,14 +1420,23 @@ const M_SORTS=[['Scouting_Rank|asc','Rang','Rank'],['Scouting_Score_100|desc','S
 function mCard(r){const F=state.lang==='fr',d=decision(r.exhid_l),sc=n(r.Scouting_Score_100),p=v7PlanUrl(r);const dom=split(r.domaines_renault_normalises).slice(0,3),sf=split(r.Strategic_Focus_IDs),ce=split(r.Renault_Field_IDs_Matched);
  const links=[[safeUrl(r.website),F?'Site web':'Website','globe','web'],[safeUrl(r.ces_url),F?'Fiche CES':'CES page','card','ces'],[p?safeUrl(p):'#',F?'Plan CES':'Floor plan','map','plan']].filter(x=>x[0]!=='#');
  return `<article class="m-card"><div class="m-card-top"><span class="m-rank">#${esc(r.Scouting_Rank||'—')}</span>${sc===null?'':`<span class="score-pill">${fmt(sc,1)}</span>`}${r.Scouting_Confidence?badge(r.Scouting_Confidence):''}${typeof v9PartnerBadges==='function'?v9PartnerBadges(r):''}<button class="star-btn ${d.favorite?'on':''}" data-favorite="${esc(r.exhid_l)}">${d.favorite?'★':'☆'}</button></div><div class="m-main" data-open="${esc(r.exhid_l)}"><div class="m-name">${flagImg(r.pays_normalise)}${esc(r.name)}</div><div class="m-sum">${esc(summaryFor(r))}</div></div>${dom.length||sf.length||ce.length?`<div class="m-tags">${dom.map(x=>`<span class="badge">${esc(x)}</span>`).join('')}${sf.map(x=>`<span class="badge cyan">${esc(v7SfLabel(x))}</span>`).join('')}${ce.map(x=>`<span class="badge green">${esc(x)}</span>`).join('')}</div>`:''}<div class="m-loc">${mSvg('pin',14)}<span>${esc([r.venue,r.hall,r.stand_principal?(F?'stand ':'booth ')+r.stand_principal:''].filter(Boolean).join(' · ')||'—')}</span></div>${links.length?`<div class="m-links">${links.map(([u,l,ic,c])=>`<a class="m-link m-link-${c}" href="${esc(u)}" target="_blank" rel="noopener">${mSvg(ic,17)}<span>${l}</span></a>`).join('')}</div>`:''}</article>`}
+/* Explorer mobile : une ligne compacte par start-up, qui se déplie au toucher */
+function mRow(r){const F=state.lang==='fr',d=decision(r.exhid_l),sc=n(r.Scouting_Score_100),p=v7PlanUrl(r),id=esc(r.exhid_l);
+ const dom=split(r.domaines_renault_normalises),sf=split(r.Strategic_Focus_IDs),ce=split(r.champs_exploration);
+ const links=[[safeUrl(r.website),F?'Site web':'Website','globe','web'],[safeUrl(r.ces_url),F?'Fiche CES':'CES page','card','ces'],[p?safeUrl(p):'#',F?'Plan CES':'Floor plan','map','plan']].filter(x=>x[0]!=='#');
+ const loc=[r.venue,r.hall,r.stand_principal?(F?'stand ':'booth ')+r.stand_principal:''].filter(Boolean).join(' · ');
+ const pb=typeof v9PartnerBadges==='function'?v9PartnerBadges(r):'',aw=typeof v14AwardIcon==='function'?v14AwardIcon(r):'';
+ return `<article class="m-row" data-m-row="${id}"><div class="m-row-head"><button class="m-row-tap" data-m-toggle="${id}" aria-expanded="false"><span class="m-rank">${esc(r.Scouting_Rank||'—')}</span><span class="m-row-mid"><span class="m-row-name">${flagImg(r.pays_normalise)}<b>${esc(r.name)}</b>${aw}${pb}</span><span class="m-row-sub">${esc(dom[0]||(F?'Sans domaine Renault':'No Renault domain'))}${dom.length>1?` <i>+${dom.length-1}</i>`:''}</span></span>${sc===null?'<span class="score-pill m-na">—</span>':`<span class="score-pill">${fmt(sc,0)}</span>`}<span class="m-chev" aria-hidden="true">${mSvg('chev',16)}</span></button><button class="star-btn ${d.favorite?'on':''}" data-favorite="${id}" aria-label="${F?'Favori':'Favourite'}">${d.favorite?'★':'☆'}</button></div>`
+ +`<div class="m-row-more"><div class="m-sum-full">${esc(summaryFor(r)||'—')}</div>${r.Scouting_Renault_Use_Cases?`<div class="m-uc"><span>${F?'Cas d’usage Renault':'Renault use cases'}</span>${esc(r.Scouting_Renault_Use_Cases)}</div>`:''}<div class="m-kv">${r.Scouting_Confidence?`<span>${F?'Confiance':'Confidence'} ${badge(r.Scouting_Confidence)}</span>`:''}${r.pays_normalise?`<span>${flagImg(r.pays_normalise)}${esc(r.pays_normalise)}</span>`:''}</div>${dom.length||sf.length||ce.length?`<div class="m-tags">${dom.map(x=>`<span class="badge">${esc(x)}</span>`).join('')}${sf.map(x=>`<span class="badge m-sf">${esc(v7SfLabel(x))}</span>`).join('')}${ce.map(x=>`<span class="badge m-ce ${/^FOC/.test(x)?'m-foc':''}">${esc(x)}</span>`).join('')}</div>`:''}<div class="m-loc">${mSvg('pin',14)}<span>${esc(loc||'—')}</span></div>${links.length?`<div class="m-links">${links.map(([u,l,ic,c])=>`<a class="m-link m-link-${c}" href="${esc(u)}" target="_blank" rel="noopener">${mSvg(ic,17)}<span>${l}</span></a>`).join('')}</div>`:''}<button class="m-open-detail" data-open="${id}">${F?'Voir la fiche complète':'Open full profile'} →</button></div></article>`}
+document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-m-toggle]');if(!t)return;e.preventDefault();e.stopPropagation();const a=t.closest('.m-row');if(!a)return;const o=a.classList.toggle('open');t.setAttribute('aria-expanded',o?'true':'false')},true);
 const M_renderExplorer=renderExplorer;
 function mExpView(){return localStorage.getItem('ces27_m_explorer_view')||'table'}
 function mViewTog(){const F=state.lang==='fr',v=mExpView();return `<div class="m-viewtog"><button class="${v==='table'?'on':''}" data-m-view="table">${F?'Tableau':'Table'}</button><button class="${v==='cards'?'on':''}" data-m-view="cards">${F?'Cartes':'Cards'}</button></div>`}
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-m-view]');if(b){e.preventDefault();localStorage.setItem('ces27_m_explorer_view',b.dataset.mView);renderPage()}});
 renderExplorer=function(){if(!mIs())return M_renderExplorer.apply(this,arguments);
- if(mExpView()==='table'){const h=M_renderExplorer.apply(this,arguments);const i=h.indexOf('<div class="table-wrap');return '<div class="m-exp-table">'+(i<0?mViewTog()+h:h.slice(0,i)+mViewTog()+h.slice(i))+'</div>'}ensureV2State();const F=state.lang==='fr',rows=sortedRows(),pages=Math.max(1,Math.ceil(rows.length/state.pageSize));state.tablePage=Math.min(state.tablePage,pages);const start=(state.tablePage-1)*state.pageSize,view=rows.slice(start,start+state.pageSize);const cur=state.sortKey+'|'+state.sortDir;
+ ensureV2State();const F=state.lang==='fr',rows=sortedRows(),pages=Math.max(1,Math.ceil(rows.length/state.pageSize));state.tablePage=Math.min(state.tablePage,pages);const start=(state.tablePage-1)*state.pageSize,view=rows.slice(start,start+state.pageSize);const cur=state.sortKey+'|'+state.sortDir;
  const opts=M_SORTS.map(([v,fr,en])=>`<option value="${v}" ${v===cur?'selected':''}>${esc(F?fr:en)}</option>`).join('')+(M_SORTS.some(x=>x[0]===cur)?'':`<option value="${esc(cur)}" selected>${esc(columnLabel(state.sortKey))} ${state.sortDir==='asc'?'↑':'↓'}</option>`);
- return pageTitle(tr('explorer'),`${fmt(rows.length)} ${tr('filtered')}`,`<div class="explorer-toolbar"><button class="btn" data-filter-group="views">▣ ${tr('savedViews')}</button><button class="btn" data-export="filtered">↧ ${tr('exportFiltered')}</button></div>`)+mViewTog()+`<label class="m-sort">${F?'Trier par':'Sort by'}<select class="table-input" id="mSort">${opts}</select></label><div class="m-list">${view.map(mCard).join('')||`<div class="panel">${tr('noResults')}</div>`}</div><div class="pagination"><div>${rows.length?`${fmt(start+1)}–${fmt(Math.min(rows.length,start+state.pageSize))} ${tr('of')} ${fmt(rows.length)}`:tr('noResults')}</div><div class="pager"><button class="btn small" data-pager="prev" ${state.tablePage<=1?'disabled':''}>←</button><span class="btn small">${state.tablePage} / ${pages}</span><button class="btn small" data-pager="next" ${state.tablePage>=pages?'disabled':''}>→</button></div></div>`};
+ return pageTitle(tr('explorer'),`${fmt(rows.length)} ${tr('filtered')}`,`<div class="explorer-toolbar"><button class="btn" data-filter-group="views">▣ ${tr('savedViews')}</button><button class="btn" data-export="filtered">↧ ${tr('exportFiltered')}</button></div>`)+`<label class="m-sort">${F?'Trier par':'Sort by'}<select class="table-input" id="mSort">${opts}</select></label><div class="m-list m-rows">${view.map(mRow).join('')||`<div class="panel">${tr('noResults')}</div>`}</div><div class="pagination"><div>${rows.length?`${fmt(start+1)}–${fmt(Math.min(rows.length,start+state.pageSize))} ${tr('of')} ${fmt(rows.length)}`:tr('noResults')}</div><div class="pager"><button class="btn small" data-pager="prev" ${state.tablePage<=1?'disabled':''}>←</button><span class="btn small">${state.tablePage} / ${pages}</span><button class="btn small" data-pager="next" ${state.tablePage>=pages?'disabled':''}>→</button></div></div>`};
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='mSort'){const [k,d]=String(e.target.value).split('|');state.sortKey=k;state.sortDir=d||'asc';state.sortStep=0;state.sortPrev=null;state.tablePage=1;renderPage()}});
 document.addEventListener('click',e=>{if(mIs()&&e.target.closest&&e.target.closest('[data-pager]'))setTimeout(()=>{try{window.scrollTo(0,0)}catch{}},0)});
 const M_renderPage=renderPage;renderPage=function(){const out=M_renderPage.apply(this,arguments);try{mRenderTabs()}catch{}try{if(mIs()&&state.rows.length){const ss=document.getElementById('sideStatus');if(ss)ss.innerHTML=`<b>${fmt(state.rows.length)} ${tr('loaded')}</b><span>${fmt(state.filtered.length)} ${tr('filtered')}</span>`}}catch{}return out};
