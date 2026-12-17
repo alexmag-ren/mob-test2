@@ -728,6 +728,23 @@ body.v19l-exp .page-title{margin-bottom:10px}
 .v21-comment .panel-head h2{color:var(--cyan)}
 .v21-comment textarea{min-height:110px;font-size:14px;line-height:1.5;resize:vertical}
 
+
+/* V22 mobile */
+@media (max-width:900px){
+ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+ .m-list{grid-template-columns:minmax(0,1fr)}
+ .m-row,.m-row-head,.m-row-more{min-width:0;max-width:100%}
+ .m-row-more{overflow-wrap:anywhere}
+ .m-note>div{min-width:0;flex:1 1 auto}
+ .m-row-more .badge{white-space:normal;max-width:100%}
+ .m-links{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))}
+ .m-links .m-link{flex-direction:column;gap:3px;min-height:50px;padding:6px 2px;font-size:11px;line-height:1.1}
+ .m-links .m-link span{max-width:100%}
+ .loc-head,.loc-venue,.loc-hall{grid-template-columns:minmax(0,1fr) 56px 124px!important}
+ .loc-venue>:last-child,.loc-hall>:last-child{display:flex;justify-content:flex-end;align-items:center;gap:6px;white-space:nowrap}
+ .btn.small.v19-route.v22-ico{padding:5px 7px;line-height:0}
+}
+
 </style>
 </head>
 <body>
@@ -1726,6 +1743,15 @@ const V21_renderDetail=renderDetail;renderDetail=function(){return v21Detail(V21
 function v21Fit(){try{const t=document.querySelector('.v21-comment textarea');if(!t||!t.style)return;t.style.height='auto';const h=t.scrollHeight;if(h)t.style.height=Math.min(Math.max(h+4,110),520)+'px'}catch{}}
 const V21_renderPage=renderPage;renderPage=function(){const o=V21_renderPage.apply(this,arguments);if(state.page==='detail')v21Fit();return o};
 document.addEventListener&&document.addEventListener('input',e=>{if(e.target&&e.target.id==='detailComment')v21Fit()});
+
+</script>
+<script>
+/* ===== CES27 Dashboard V22 light mobile — ligne dépliée à la bonne largeur, libellé Open Inno, Lieux sur une ligne ===== */
+/* libellé du commentaire dans la ligne dépliée, comme dans la fiche */
+const V22_mRow=mRow;mRow=function(r){const h=V22_mRow.apply(this,arguments);const F=state.lang==='fr';return h.replace(`<div><span>${F?'Commentaire':'Comment'}</span>`,`<div><span>${F?'Commentaires (Open Inno)':'Comments (Open Inno)'}</span>`)};
+/* Lieux sur téléphone : « Itinéraire » devient une icône à gauche de « Explorer », sur la même ligne */
+const V22_renderLocations=renderLocations;renderLocations=function(){const h=V22_renderLocations.apply(this,arguments);if(!(typeof mIs==='function'&&mIs())||typeof h!=='string')return h;
+ const ico=typeof mSvg==='function'?mSvg('route',16):'↗';return h.replace(/(<a class="btn small v19-route"[^>]*)>[^<]*<\/a>\s*/g,(m,a)=>`${a.replace('class="btn small v19-route"','class="btn small v19-route v22-ico"')} aria-label="${state.lang==='fr'?'Itinéraire':'Directions'}">${ico}</a>`)};
 
 </script>
 <script>
